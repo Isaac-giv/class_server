@@ -35,22 +35,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-// Types
-interface BoardMember {
-  id: string;
-  name: string;
-  position: string;
-  department: string;
-  email: string;
-  joinDate: string;
-  status: "active" | "pending" | "evaluated";
-  overallScore?: number;
-}
-
-// Types for future API integration - can be extended when connecting to real backend
-
 // Mock Data
-const mockBoardMembers: BoardMember[] = [
+const mockBoardMembers = [
   {
     id: "1",
     name: "Dr. Sarah Johnson",
@@ -101,11 +87,11 @@ const mockBoardMembers: BoardMember[] = [
 ];
 
 // Login Component
-function Login({ onLogin }: { onLogin: () => void }) {
+function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     onLogin();
   };
@@ -164,12 +150,9 @@ function Login({ onLogin }: { onLogin: () => void }) {
 function Dashboard({
   onLogout,
   onEvaluate,
-}: {
-  onLogout: () => void;
-  onEvaluate: (member: BoardMember) => void;
 }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const filteredMembers = mockBoardMembers.filter((member) => {
     const matchesSearch =
@@ -193,7 +176,7 @@ function Dashboard({
       mockBoardMembers.filter((m) => m.overallScore).length || 0,
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status) => {
     switch (status) {
       case "evaluated":
         return (
@@ -427,9 +410,6 @@ function Dashboard({
 function EvaluationForm({
   member,
   onBack,
-}: {
-  member: BoardMember;
-  onBack: () => void;
 }) {
   const [evaluation, setEvaluation] = useState({
     leadership: 0,
@@ -457,13 +437,13 @@ function EvaluationForm({
       5
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     alert(`Evaluation submitted for ${member.name}! Overall Score: ${overallScore}%`);
     onBack();
   };
 
-  const getScoreColor = (score: number) => {
+  const getScoreColor = (score) => {
     if (score >= 80) return "text-green-600";
     if (score >= 60) return "text-yellow-600";
     return "text-red-600";
@@ -550,17 +530,17 @@ function EvaluationForm({
                       </div>
                       <span
                         className={`text-2xl font-bold ${getScoreColor(
-                          evaluation[criterion.key as keyof typeof evaluation] as number
+                          evaluation[criterion.key]
                         )}`}
                       >
-                        {evaluation[criterion.key as keyof typeof evaluation] || 0}%
+                        {evaluation[criterion.key] || 0}%
                       </span>
                     </div>
                     <input
                       type="range"
                       min="0"
                       max="100"
-                      value={evaluation[criterion.key as keyof typeof evaluation] as number}
+                      value={evaluation[criterion.key]}
                       onChange={(e) =>
                         setEvaluation({
                           ...evaluation,
@@ -570,7 +550,7 @@ function EvaluationForm({
                       className="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
                     />
                     <Progress
-                      value={evaluation[criterion.key as keyof typeof evaluation] as number}
+                      value={evaluation[criterion.key]}
                       className="h-2"
                     />
                   </div>
@@ -626,7 +606,7 @@ function EvaluationForm({
 // Main App Component
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [selectedMember, setSelectedMember] = useState<BoardMember | null>(null);
+  const [selectedMember, setSelectedMember] = useState(null);
 
   if (!isLoggedIn) {
     return <Login onLogin={() => setIsLoggedIn(true)} />;
